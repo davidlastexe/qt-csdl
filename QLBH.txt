@@ -1,0 +1,469 @@
+﻿CREATE DATABASE QLBH;
+GO
+USE QLBH;
+GO
+
+--Tạo bảng NhaCungCap:
+CREATE TABLE NhaCungCap (
+    MaNCC INT PRIMARY KEY,
+    TenNCC NVARCHAR(100),
+    DiaChi NVARCHAR(255),
+    Phone VARCHAR(20),
+    SoFax VARCHAR(20),
+    DCMail VARCHAR(50)
+);
+
+--Tạo bảng SanPham:
+CREATE TABLE SanPham (
+    MaSP INT PRIMARY KEY,
+    TenSP NVARCHAR(100),
+    MoTa NVARCHAR(255),
+    DonViTinh NVARCHAR(50),
+    SoLuong INT,
+    DonGia MONEY,
+    MaNCC INT,
+    TrangThai INT,
+);
+
+--Tạo bảng NhanVien:
+CREATE TABLE NhanVien (
+    MaNV INT PRIMARY KEY,
+    HoNV NVARCHAR(50),
+    TenNV NVARCHAR(50),
+    GioiTinh NVARCHAR(10),
+    NgaySinh DATE,
+    DiaChi NVARCHAR(255),
+    Phone VARCHAR(20)
+);
+
+--Tạo bảng KhachHang:
+CREATE TABLE KhachHang (
+    MaKH INT PRIMARY KEY,
+    TenKH NVARCHAR(100),
+    DiaChi NVARCHAR(255),
+    Phone VARCHAR(20),
+    SoFax VARCHAR(20),
+    DCMail VARCHAR(50));
+--Tạo bảng HoaDon:
+CREATE TABLE HoaDon (
+    MaHD INT PRIMARY KEY,
+    NgayLapHD DATE,
+    MaNV INT,
+    NoiChuyen NVARCHAR(255),
+    MaKH INT,
+    LoaiHD INT,
+    ThanhTien MONEY,
+);
+
+--Tạo bảng CT_HoaDon:
+CREATE TABLE CT_HoaDon (
+    MaHD INT ,
+    MaSP INT ,
+    SoLuong INT,
+    DonGia MONEY,
+    ChietKhau MONEY,
+    ThanhTien MONEY,
+PRIMARY KEY (MaHD, MaSP)
+);
+
+-- SanPham → NhaCungCap(Tạo khóa ngoại SanPham_NhaCungCap.MaNCC tham chiếu khóa chính NhaCungCap.MaNCC )
+ALTER TABLE SanPham
+ADD CONSTRAINT FK_SanPham_NhaCungCap
+FOREIGN KEY (MaNCC) REFERENCES NhaCungCap(MaNCC);
+
+-- HoaDon → NhanVien(Tạo khóa ngoại HoaDon_NhanVien.MaNV tham chiếu khóa chính NhanVien.MaNV)
+ALTER TABLE HoaDon
+ADD CONSTRAINT FK_HoaDon_NhanVien
+FOREIGN KEY (MaNV) REFERENCES NhanVien(MaNV);
+
+-- HoaDon → KhachHang(Tạo khóa ngoại HoaDon_KhachHang.MaKH tham chiếu khóa chính KhachHang.MaKH)
+ALTER TABLE HoaDon
+ADD CONSTRAINT FK_HoaDon_KhachHang
+FOREIGN KEY (MaKH) REFERENCES KhachHang(MaKH);
+
+-- CT_HoaDon → HoaDon(Tạo khóa ngoại CTHoaDon_HoaDon.MaHD tham chiếu khóa chính HoaDon.MaHD)
+ALTER TABLE CT_HoaDon
+ADD CONSTRAINT FK_CTHoaDon_HoaDon
+FOREIGN KEY (MaHD) REFERENCES HoaDon(MaHD);
+
+-- CT_HoaDon → SanPham(Tạo khóa ngoại CTHoaDon_SanPham.MaSP tham chiếu khóa chính SanPham.MaSP)
+ALTER TABLE CT_HoaDon
+ADD CONSTRAINT FK_CTHoaDon_SanPham
+FOREIGN KEY (MaSP) REFERENCES SanPham(MaSP);
+
+--1.NhaCungCap
+INSERT INTO NhaCungCap (MaNCC, TenNCC, DiaChi, Phone, SoFax, DCMail) 
+VALUES
+(1, N'Công ty A', N'Hà Nội', '0123456789', '024111222', 'a@company.vn'),
+(2, N'Công ty B', N'Hồ Chí Minh', '0987654321', '028333444', 'b@company.vn'),
+(3, N'Công ty C', N'Đà Nẵng', '0911222333', '023666777', 'c@company.vn');
+
+--2.SanPham
+INSERT INTO SanPham (MaSP, TenSP, MoTa, DonViTinh, SoLuong, DonGia, MaNCC, TrangThai) 
+VALUES
+(1, N'Điện thoại Samsung A50', N'Điện thoại Android', N'Chiếc', 50, 7000000, 1, 1),
+(2, N'Laptop Dell Inspiron', N'Máy tính xách tay', N'Chiếc', 20, 15000000, 2,  1),
+(3, N'Tai nghe Bluetooth', N'Phụ kiện âm thanh', N'Cái', 100, 500000, 3,  1);
+
+--3.NhanVien
+INSERT INTO NhanVien (MaNV, HoNV, TenNV, GioiTinh, NgaySinh, DiaChi, Phone)
+ VALUES
+(1, N'Nguyễn', N'An', N'Nam', '1990-05-10', N'Hà Nội', '0901234567'),
+(2, N'Trần', N'Bình', N'Nam', '1992-07-20', N'HCM', '0934567890'),
+(3, N'Lê', N'Hoa', N'Nữ', '1995-03-15', N'Đà Nẵng', '0971122334');
+
+--4.KhachHang
+INSERT INTO KhachHang (MaKH, TenKH, DiaChi, Phone, SoFax, DCMail) VALUES
+(1, N'Phạm Văn Dũng', N'Hà Nội', '0912345678', '024555111', 'dung@gmail.com'),
+(2, N'Nguyễn Thị Mai', N'HCM', '0988112233', '028444555', 'mai@gmail.com'),
+(3, N'Trần Văn Sơn', N'Đà Nẵng', '0909090909', '023888999', 'son@gmail.com');
+
+--5.HoaDon
+INSERT INTO HoaDon (MaHD, NgayLapHD, MaNV, NoiChuyen, MaKH, LoaiHD, ThanhTien) 
+VALUES
+(1, '2025-09-01', 1, N'Hà Nội', 1, 1, 7000000),
+(2, '2025-09-02', 2, N'HCM', 2, 1, 15000000),
+(3, '2025-09-03', 3, N'Đà Nẵng', 3, 2, 500000);
+
+--6.CT_HoaDon
+INSERT INTO CT_HoaDon (MaHD, MaSP, SoLuong, DonGia, ChietKhau, ThanhTien) 
+VALUES
+(1, 1, 1, 7000000, 0, 7000000),
+(2, 2, 1, 15000000, 0, 15000000),
+(3, 3, 2, 500000, 50000, 950000);
+
+--Câu 5: Thêm ràng buộc số lượng trong bảng CT_HOADON >0 
+ALTER TABLE CT_HOADON 
+ADD CONSTRAINT CK_SoLuong CHECK (SoLuong > 0); 
+--Câu 6: Thêm ràng buộc ngaylaphd mặc định là ngày hiện tại 
+ALTER TABLE HoaDon 
+ADD CONSTRAINT df_NgayLapHD DEFAULT GETDATE() FOR NgayLapHD; 
+--Câu 7: Tạo bảng LoaiSanPham (tenloaisp NVARCHAR(20)) . Sau đó thêm vào bảng này cột maloai kiểu INT, là khóa chính, và có giá trị tự tăng 
+CREATE TABLE LoaiSanPham ( 
+    MaLoai INT IDENTITY(1,1) PRIMARY KEY ,
+    TenLoaiSP NVARCHAR(20) NOT NULL
+);
+--Câu 8: Thêm thuộc tính MaLoai kiểu INT vào bảng SANPHAM, là khóa ngoại tham chiếu bảng LoaiSanPham 
+ALTER TABLE SanPham
+ADD MaLoai INT;
+ALTER TABLE SanPham
+ADD CONSTRAINT FK_SanPham_LoaiSanPham
+FOREIGN KEY (MaLoai) REFERENCES LoaiSanPham(MaLoai);
+--Câu 9: Thêm vào bảng SANPHAM cột TrangThai kiểu INT, giá trị mặc định là 1 
+ALTER TABLE SanPham
+ADD CONSTRAINT DF_TrangThai DEFAULT 1 FOR TrangThai;
+--Câu 10: Thêm vào bảng HOADON 1 dòng dữ liệu với dữ liệu tùy chọn, và thêm 1 dòng dự liệu CT_HOADON tương ứng hóa đơn vừa tạo 
+INSERT INTO HoaDon (MaHD, NgayLapHD, MaNV, NoiChuyen, MaKH, LoaiHD, ThanhTien) 
+VALUES
+(4, '2025-08-01', 1, N'Hà Nội', 1, 1, 6500000);
+INSERT INTO CT_HoaDon (MaHD, MaSP, SoLuong, DonGia, ChietKhau, ThanhTien) 
+VALUES
+(4, 1, 2, 7000000, 0, 7000000);
+--Câu 11: xóa 1 dòng trong bảng CT_HOADON, thông tin tùy chọn 
+DELETE FROM CT_HOADON 
+WHERE MaHD = 1 AND MaSP = 1; 
+--Câu 12: Tăng số lượng của 1 dòng trong bảng CT_HOADON lên 10, dòng tùy chọn 
+UPDATE CT_HOADON 
+SET SoLuong = SoLuong + 10 
+WHERE MaHD = 2 AND MaSP = 2; 
+--Câu 13: Tính thành tiền 1 hóa đơn 
+SELECT hd.MaHD, SUM(ct.SoLuong * ct.DonGia * (1- ISNULL(ct.ChietKhau,0))) AS ThanhTien 
+FROM HOADON hd 
+JOIN CT_HOADON ct ON hd.MaHD = ct.MaHD 
+WHERE hd.MaHD =2 
+GROUP BY hd.MaHD; 
+--Câu 14: Doanh thu (tổng tiền bán) trong ngày hiện tại 
+SELECT SUM(ct.SoLuong * ct.DonGia * (1 - ct.ChietKhau)) AS DoanhThuHomNay 
+FROM CT_HOADON ct
+JOIN HOADON hd ON ct.MaHD= hd.MaHD 
+WHERE CAST(hd.NgayLapHD AS DATE) = CAST(GETDATE() AS DATE); 
+--Câu 15: Tổng thành tiền theo ngày trong tháng 9/2025
+SELECT CAST(hd.NgayLapHD AS DATE) AS Ngay,SUM(ct.SoLuong * ct.DonGia - ISNULL(ct.ChietKhau,0)) AS TongThanhTien
+FROM CT_HoaDon ct
+JOIN HoaDon hd ON ct.MaHD = hd.MaHD
+WHERE MONTH(hd.NgayLapHD) = 9 AND YEAR(hd.NgayLapHD) = 2025
+GROUP BY CAST(hd.NgayLapHD AS DATE)
+ORDER BY Ngay;
+--Câu 16: 5 sản phẩm có tổng số lượng cao nhất trong tháng 9/2025
+SELECT TOP 5 sp.MaSP, sp.TenSP,SUM(ct.SoLuong) AS TongSoLuong
+FROM CT_HoaDon ct
+JOIN HoaDon hd ON ct.MaHD = hd.MaHD
+JOIN SanPham sp ON ct.MaSP = sp.MaSP
+WHERE MONTH(hd.NgayLapHD) = 9 AND YEAR(hd.NgayLapHD) = 2025
+GROUP BY sp.MaSP, sp.TenSP
+ORDER BY TongSoLuong DESC;
+--Câu 17: khách hàng có tổng thành tiền mua hàng cao nhất tháng 9/2025
+SELECT TOP 1 kh.MaKH, kh.TenKH,SUM(ct.SoLuong * ct.DonGia *(1 - ct.ChietKhau)) AS TongThanhTien 
+FROM KhachHang kh 
+JOIN HoaDon hd ON kh.MaKH = hd.MaKH 
+JOIN CT_HoaDon ct ON hd.MaHD = ct.MaHD 
+WHERE YEAR(hd.NgayLapHD) = 2025 AND MONTH(hd.NgayLapHD) = 9
+GROUP BY kh.MaKH, kh.TenKH 
+ORDER BY TongThanhTien DESC; 
+--Câu 18: 
+INSERT INTO KhachHang (MaKH, TenKH, DiaChi, Phone, SoFax, DCMail) VALUES
+(5, N'Phạm Văn Hải', N'TP.HCM', '0912367878', '024777111', 'Hai@gmail.com');go
+
+CREATE PROCEDURE sp_ThemHDon
+    @MaHD INT = NULL,
+    @NgayLapHD DATE,
+    @MaKH INT,
+    @MaNV INT
+AS
+BEGIN
+    IF @MaHD IS NULL
+        SET @MaHD = (SELECT ISNULL(MAX(MaHD), 0) + 1 FROM HoaDon);
+
+    INSERT INTO HoaDon (MaHD, NgayLapHD, MaKH, MaNV)
+    VALUES (@MaHD, @NgayLapHD, @MaKH, @MaNV);
+END;
+GO
+EXEC sp_ThemHDon NULL, '2025-08-29', 3, 1;GO
+--Câu 19:Viết thủ tục Xóa 1 dòng trong bảng CT_HOADON, sau đó dùng thủ tục này Xóa 1 dòng trong bảng CT_HOADON, thông tin tùy chọn 
+CREATE PROCEDURE sp_XoaCTHoaDon 
+    @MaHD INT, 
+    @MaSP INT 
+AS 
+BEGIN 
+    DELETE FROM CT_HoaDon WHERE MaHD=@MaHD AND MaSP=@MaSP; 
+END; 
+GO 
+EXEC sp_XoaCTHoaDon @MaHD = 2, @MaSP = 2; go
+--Câu 20:
+CREATE PROCEDURE sp_TangSoLuongCTHoaDon 
+    @MaHD INT, 
+    @MaSP INT, 
+    @SoLuongTang INT 
+AS 
+BEGIN 
+    UPDATE CT_HoaDon 
+    SET SoLuong = SoLuong + @SoLuongTang 
+    WHERE MaHD=@MaHD AND MaSP=@MaSP; 
+END; 
+GO 
+EXEC sp_TangSoLuongCTHoaDon 1,1, @SoLuongTang = 10; 
+GO
+--Câu 21: 
+CREATE PROCEDURE sp_Top5SanPhamTheoThang 
+    @Thang INT, 
+    @Nam INT 
+AS 
+BEGIN 
+    SELECT TOP 5 sp.MaSP, sp.TenSP, SUM(ct.SoLuong) AS TongSoLuong 
+FROM SanPham sp 
+JOIN CT_HoaDon ct ON sp.MaSP = ct.MaSP 
+JOIN HoaDon hd ON hd.MaHD = ct.MaHD 
+WHERE MONTH(hd.NgayLapHD) = @Thang AND YEAR(hd.NgayLapHD) = @Nam 
+GROUP BY sp.MaSP, sp.TenSP 
+ORDER BY TongSoLuong DESC; 
+END; 
+GO 
+EXEC sp_Top5SanPhamTheoThang @Thang = 9, @Nam = 2025; go
+--Câu 22: Viết thủ tục liệt kê Tổng thành tiền theo TỪNG ngày trong tháng do người dùng nhập, có dùng 1 biến ra tính tổng thành tiền trong tháng, dùng thủ tục này liệt kê Tổng thành tiền theo ngày và cho biết tổng thành tiền trong tháng 9/2025
+CREATE PROCEDURE sp_TongTienTheoNgayTrongThang  
+  @Thang INT,  
+  @Nam INT, 
+  @TongThang MONEY OUTPUT  
+AS  
+BEGIN 
+ SELECT CAST(hd.NgayLapHD AS DATE) AS Ngay, SUM(ct.SoLuong * ct.DonGia * (1 - ISNULL(ct.ChietKhau,0))) AS TongNgay 
+FROM HoaDon hd  
+JOIN CT_HoaDon ct ON hd.MaHD = ct.MaHD 
+WHERE MONTH(hd.NgayLapHD) = @Thang AND YEAR(hd.NgayLapHD) = @Nam 
+GROUP BY CAST(hd.NgayLapHD AS DATE); 
+SET @TongThang = (SELECT SUM(ct.SoLuong * ct.DonGia * (1 - ISNULL(ct.ChietKhau,0)))  
+FROM HoaDon hd 
+JOIN CT_HoaDon ct ON hd.MaHD = ct.MaHD 
+WHERE MONTH(hd.NgayLapHD) = @Thang AND YEAR(hd.NgayLapHD) = @Nam); 
+END; 
+GO 
+DECLARE @Tong MONEY; EXEC sp_TongTienTheoNgayTrongThang 9, 2025, @Tong OUTPUT; 
+PRINT N'Tổng thành tiền trong tháng 9/2025 = ' + CAST(@Tong AS NVARCHAR); 
+GO
+--Câu 23; Viết thủ tục liệt kê Khách hàng có tổng thành tiền mua hàng cao nhất tháng do người dùng nhập, sau đó dùng thủ tục liệt kê Khách hàng có tổng thành tiền mua hàng cao nhất tháng 9/2025
+CREATE PROCEDURE sp_KHCooTongThanhTienCaoNhatThang
+    @Thang INT,
+    @Nam INT
+AS
+BEGIN
+    SELECT TOP 1 
+        kh.MaKH, 
+        kh.TenKH,
+        SUM(ct.SoLuong * ct.DonGia - ISNULL(ct.ChietKhau,0)) AS TongThanhTien
+    FROM KhachHang kh
+    JOIN HoaDon hd ON kh.MaKH = hd.MaKH
+    JOIN CT_HoaDon ct ON hd.MaHD = ct.MaHD
+    WHERE MONTH(hd.NgayLapHD) = @Thang 
+      AND YEAR(hd.NgayLapHD) = @Nam
+    GROUP BY kh.MaKH, kh.TenKH
+    ORDER BY TongThanhTien DESC;
+END;
+GO
+EXEC sp_KHCooTongThanhTienCaoNhatThang @Thang = 9, @Nam = 2025; 
+GO
+--Câu 24:  Viết hàm tính Doanh thu (tổng tiền bán) trong 1 ngày do người dùng nhập, sau đó dùng hàm tính Doanh thu (tổng tiền bán) trong ngày hiện tại 
+CREATE FUNCTION fn_TinhDoanhThuTrongNgay 
+(@Ngay DATE) 
+RETURNS MONEY 
+AS 
+BEGIN 
+DECLARE @DoanhThu MONEY; 
+SELECT @DoanhThu = SUM(ct.SoLuong * ct.DonGia * (1 - ct.ChietKhau)) 
+FROM CT_HOADON ct 
+JOIN HOADON hd ON ct.MaHD = hd.MaHD 
+JOIN SANPHAM sp ON ct.MaSP = sp.MaSP 
+WHERE CAST(hd.NgayLapHD AS DATE) = @Ngay; 
+RETURN @DoanhThu; 
+END; 
+GO 
+SELECT dbo.fn_TinhDoanhThuTrongNgay(CAST(GETDATE() AS DATE)) AS DoanhThuHomNay; 
+GO  
+--Câu 25: Viết hàm tính thành tiền 1 hóa đơn với mã hóa đơn do người dùng nhập, sau đó dùng hàm tính thành tiền 1 hóa đơn tùy chọn 
+CREATE FUNCTION fn_TinhThanhTienHoaDon (@MaHD INT)
+RETURNS DECIMAL(18,2)
+AS
+BEGIN
+DECLARE @ThanhTien DECIMAL(18,2);
+SELECT @ThanhTien = SUM(ct.SoLuong * ct.DonGia * (1 - ISNULL(ct.ChietKhau, 0)))
+FROM CT_HOADON ct
+WHERE ct.MaHD = @MaHD;
+RETURN ISNULL(@ThanhTien, 0);
+END;
+GO
+--Câu 26: Viết hàm liệt kê doanh thu theo từng ngày trong 1 tháng do người dùng nhập, sau đó dùng hàm liệt kê doanh thu theo ngày trong tháng hiện tại 
+CREATE FUNCTION fn_DoanhhThuTheoNgayTrongThang (@Thang INT, @Nam INT) 
+RETURNS TABLE 
+AS 
+RETURN 
+( 
+   SELECT CONVERT(DATE, hd. NgayLapHD) AS Ngay, 
+   SUM(ct.SoLuong * ct.DonGia - ISNULL(ct.ChietKhau,0))  AS Doanh 
+   FROM HOADON hd 
+   JOIN CT_HOADON ct ON hd.MaHD = ct.MaHD 
+   JOIN SANPHAM sp ON ct.MaSP = sp.MaSP 
+   WHERE MONTH(hd.NgayLapHD) = @Thang AND YEAR(hd.NgayLapHD) = @Nam 
+   GROUP BY CONVERT(DATE, hd.NgayLapHD) 
+) 
+GO 
+SELECT *  FROM   fn_DoanhhThuTheoNgayTrongThang(MONTH(GETDATE()),YEAR(GETDATE())); 
+go
+--Câu 27: Viết hàm liệt kê 5 sản phẩm có tổng số lượng cao nhất trong 1 tháng do người dùng nhập, sau đó dùng hàm liệt kê 5 sản phẩm có tổng số lượng cao nhất trong tháng 9/2025
+CREATE FUNCTION fn_Top5SanPhamThang (@Thang INT, @Nam INT) 
+RETURNS TABLE 
+AS 
+RETURN 
+( 
+    SELECT TOP 5 sp.MaSP, sp.TenSP,SUM(ct.SoLuong) AS TongSoLuong 
+    FROM HOADON hd  
+    JOIN CT_HOADON ct ON hd.MaHD = ct.MaHD 
+    JOIN SANPHAM sp ON ct.MaSP = ct.MaSP 
+    WHERE MONTH(hd.NgayLapHD) = @Thang AND YEAR(hd.NgayLapHD) = @Nam 
+    GROUP BY sp.MaSP, sp.TenSP 
+    ORDER BY TongSoLuong DESC 
+); 
+GO 
+SELECT * FROM dbo.fn_Top5SanPhamThang(9, 2025); 
+GO
+--Câu 28: Viết hàm liệt kê Khách hàng có tổng tiền mua hàng cao nhất do người dùng nhập, sau đó dùng hàm liệt kê Khách hàng có tổng tiền mua hàng cao nhất tháng 9/2025
+CREATE FUNCTION fn_KHhCoTongThanhTienCaoNhat (@Thang INT, @Nam INT) 
+RETURNS TABLE 
+AS 
+RETURN 
+( 
+    SELECT TOP 1 KH.MaKH, KH.TenKH,SUM(ct.SoLuong * ct.DonGia - ISNULL(ct.ChietKhau,0)) AS TongThanhTien 
+    FROM HOADON hd  
+    JOIN KHACHHANG kh ON hd.MaKH = kh.MaKH 
+    JOIN CT_HOADON ct ON ct.MaHD = hd.MaHD 
+    JOIN SANPHAM sp ON ct.MaSP = sp.MaSP 
+    WHERE MONTH(hd.NgayLapHD) = @Thang AND YEAR(hd.NgayLapHD) = @Nam 
+    GROUP BY kh.MaKH,kh.TenKH 
+    ORDER BY TongThanhTien DESC 
+); 
+GO 
+SELECT * FROM fn_KHhCoTongThanhTienCaoNhat(9, 2025); 
+GO
+--Câu 29: Viết hàm liệt kê doanh thu theo ngày trong 1 tháng do người dùng nhập, nếu người dùng không nhập tháng thì liệt kê doanh thu theo ngày trong tháng hiện tại, sau đó dùng hàm liệt kê doanh thu theo ngày trong tháng hiện tại, và dùng hàm này cho biết ngày có doanh thu cao nhất tháng 9/2025
+CREATE FUNCTION fn_DoanhThuTheoNgayTrongThangTuyChon (@Thang INT = NULL, @Nam INT = NULL) 
+RETURNS TABLE 
+AS 
+RETURN 
+( 
+    SELECT CAST(hd.NgayLapHD AS DATE) AS Ngay, SUM(ct.SoLuong * ct.DonGia - ISNULL(ct.ChietKhau,0)) AS TongThanhTien 
+    FROM CT_HOADON ct 
+    JOIN HOADON hd ON ct.MaHD = hd.MaHD 
+    WHERE YEAR(hd.NgayLapHD) = ISNULL(@Nam, YEAR(GETDATE())) AND MONTH(hd.NgayLapHD) = ISNULL(@Thang, MONTH(GETDATE())) 
+    GROUP BY CAST(hd.NgayLapHD AS DATE) 
+); 
+GO 
+SELECT * FROM fn_DoanhThuTheoNgayTrongThangTuyChon(NULL, NULL); 
+GO 
+SELECT TOP 1 * 
+FROM fn_DoanhThuTheoNgayTrongThangTuyChon(9, 2025) 
+ORDER BY TongThanhTien DESC; 
+GO
+--Câu 30: Viết hàm liệt kê Khách hàng có tổng thành tiền mua hàng cao nhất tháng do người dùng nhập, nếu người dùng không nhập tháng thì liệt kê Khách hàng có tổng thành tiền mua hàng cao nhất tháng hiện tại, sau đó dùng hàm liệt kê Khách hàng có tổng thành tiền mua hàng cao nhất tháng 9/2025, và dùng hàm này cho biết Khách hàng nào có số hóa đơn mua hàng cao nhất trong các khách hàng có tổng tiền mua hàng cao nhất tháng 9/2025
+CREATE FUNCTION fn_KHCoTongThanhTienCaoNhatTuyChon 
+(@Thang INT = NULL, @Nam INT = NULL) 
+RETURNS TABLE 
+AS 
+RETURN 
+( 
+    SELECT TOP 1 hd.MaKH, SUM(ct.SoLuong * ct.DonGia - ISNULL(ct.ChietKhau,0)) AS TongThanhTien, COUNT(DISTINCT ct.MaHD) AS SoHoaDon 
+    FROM CT_HOADON ct 
+    JOIN HOADON hd ON ct.MaHD = hd.MaHD 
+    WHERE YEAR(hd.NgayLapHD) = ISNULL(@Nam, YEAR(GETDATE())) AND MONTH(hd.NgayLapHD) = ISNULL(@Thang, MONTH(GETDATE())) 
+    GROUP BY hd.MaKH 
+    ORDER BY TongThanhTien DESC 
+); 
+GO 
+SELECT * FROM fn_KHCoTongThanhTienCaoNhatTuyChon(9, 2025); 
+GO 
+--Câu 31: Viết trigger thông báo nếu khách hàng đến mua lần thứ >1 trong tháng 9/2025
+CREATE TRIGGER tr_ThongBaoKhachHangQuayLai 
+ON HOADON 
+AFTER INSERT 
+AS 
+BEGIN 
+     IF EXISTS (SELECT 1 FROM inserted WHERE YEAR(NgayLapHD) = 2025 AND MONTH(NgayLapHD) = 9) 
+    BEGIN 
+        DECLARE @MaKH VARCHAR(20); 
+        SELECT @MaKH = MaKH FROM inserted; 
+        IF (SELECT COUNT(MaHD) FROM HOADON WHERE MaKH = @MaKH AND YEAR(NgayLapHD) = 2025 AND MONTH(NgayLapHD) = 9) > 1 
+        BEGIN            
+PRINT N'Thông báo: Khách hàng ' + @MaKH + N' đã đến mua hàng hơn 1 lần trong tháng 9/2025.'; 
+END 
+END 
+END; 
+GO
+--Câu 32: Thêm cột thành tiền vào bảng hóa đơn. Sau đó viết trigger sửa giá trị thành tiền khi có thao tác cập nhật dữ liệu trên hóa đơn 
+CREATE TRIGGER TRG_UpdateThanhTienHoaDon
+ON CT_HoaDon
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @HoaDon TABLE (MaHD INT);
+    INSERT INTO @HoaDon(MaHD)
+    SELECT DISTINCT MaHD FROM inserted
+    UNION
+    SELECT DISTINCT MaHD FROM deleted;
+    UPDATE hd
+    SET ThanhTien = ISNULL((
+                    SELECT SUM(ct.SoLuong * ct.DonGia - ct.ChietKhau)
+                    FROM CT_HoaDon ct
+                    WHERE ct.MaHD = hd.MaHD
+                ), 0)
+    FROM HoaDon hd
+    INNER JOIN @HoaDon h ON hd.MaHD = h.MaHD;
+END;
+GO
+
+
+
+
+
+
+
+
+
+

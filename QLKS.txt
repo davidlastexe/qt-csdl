@@ -1,0 +1,601 @@
+﻿CREATE DATABASE QLKS
+GO
+USE QLKS 
+GO
+CREATE TABLE LoaiPhong (
+    MaLoaiPhong INT IDENTITY(1,1) PRIMARY KEY, 
+    TenLoaiPhong NVARCHAR(100) NOT NULL,
+    GiaCoBan DECIMAL(12,2) NOT NULL,
+    MoTa NVARCHAR(400) NULL
+);
+
+CREATE TABLE Phong (
+    MaPhong INT IDENTITY(1,1) PRIMARY KEY,
+    SoPhong NVARCHAR(10) NOT NULL,
+    Tang INT NOT NULL,
+    MaLoaiPhong INT NOT NULL,
+    TrangThai NVARCHAR(20) NOT NULL DEFAULT(N'Trống')
+);
+
+
+CREATE TABLE KhachHang (
+    MaKH INT IDENTITY(1,1) PRIMARY KEY,
+    HoTen NVARCHAR(200) NOT NULL,
+    CMND VARCHAR(50) NULL,
+    DienThoai VARCHAR(30) NULL,
+    Email VARCHAR(200) NULL,
+    NgayTao DATETIME2 DEFAULT SYSUTCDATETIME()
+);
+
+CREATE TABLE DatPhong (
+    MaDatPhong INT IDENTITY(1,1) PRIMARY KEY,
+    MaKH INT NOT NULL,
+    NgayDat DATETIME2 DEFAULT SYSUTCDATETIME(),
+    NgayDen DATE NOT NULL,
+    NgayDi DATE NOT NULL,
+    TrangThai NVARCHAR(30) NOT NULL DEFAULT(N'Đã đặt'),
+    SoNguoi INT NOT NULL,
+    GhiChu NVARCHAR(500) NULL
+);
+
+CREATE TABLE ChiTietDatPhong (
+    MaCTDP INT IDENTITY(1,1) PRIMARY KEY,
+    MaDatPhong INT NOT NULL,
+    MaPhong INT NOT NULL,
+    DonGia DECIMAL(12,2) NOT NULL
+);
+
+CREATE TABLE DichVu (
+    MaDV INT IDENTITY(1,1) PRIMARY KEY,
+    TenDV NVARCHAR(200) NOT NULL,
+    DonGia DECIMAL(12,2) NOT NULL
+);
+
+CREATE TABLE ChiTietDichVu (
+    MaCTDV INT IDENTITY(1,1) PRIMARY KEY,
+    MaDatPhong INT NOT NULL,
+    MaDV INT NOT NULL,
+    SoLuong INT NOT NULL,
+    NgayDung DATETIME2 DEFAULT SYSUTCDATETIME()
+);
+
+CREATE TABLE ThanhToan (
+    MaTT INT IDENTITY(1,1) PRIMARY KEY,
+    MaDatPhong INT NOT NULL,
+    NgayTT DATETIME2 DEFAULT SYSUTCDATETIME(),
+    SoTien DECIMAL(14,2) NOT NULL,
+    HinhThuc NVARCHAR(50) NOT NULL,
+    GhiChu NVARCHAR(400) NULL
+);
+
+-- Ràng buộc cho LoaiPhong
+ALTER TABLE LoaiPhong
+ADD CONSTRAINT CHK_LoaiPhong_GiaCoBan CHECK (GiaCoBan >= 0);
+
+-- Ràng buộc cho Phong
+ALTER TABLE Phong
+ADD CONSTRAINT UQ_SoPhong UNIQUE(SoPhong);
+
+ALTER TABLE Phong
+ADD CONSTRAINT FK_Phong_LoaiPhong FOREIGN KEY(MaLoaiPhong)
+    REFERENCES LoaiPhong(MaLoaiPhong);
+
+-- Ràng buộc cho DatPhong
+ALTER TABLE DatPhong
+ADD CONSTRAINT FK_DatPhong_KhachHang FOREIGN KEY(MaKH)
+    REFERENCES KhachHang(MaKH);
+
+ALTER TABLE DatPhong
+ADD CONSTRAINT CHK_DatPhong_SoNguoi CHECK (SoNguoi > 0);
+
+ALTER TABLE DatPhong
+ADD CONSTRAINT CHK_DatPhong_Ngay CHECK (NgayDi > NgayDen);
+
+-- Ràng buộc cho ChiTietDatPhong
+ALTER TABLE ChiTietDatPhong
+ADD CONSTRAINT FK_CTDP_DatPhong FOREIGN KEY(MaDatPhong)
+    REFERENCES DatPhong(MaDatPhong) ON DELETE CASCADE;
+
+ALTER TABLE ChiTietDatPhong
+ADD CONSTRAINT FK_CTDP_Phong FOREIGN KEY(MaPhong)
+    REFERENCES Phong(MaPhong);
+
+ALTER TABLE ChiTietDatPhong
+ADD CONSTRAINT CHK_CTDP_DonGia CHECK (DonGia >= 0);
+
+ALTER TABLE ChiTietDatPhong
+ADD CONSTRAINT UQ_CTDP UNIQUE(MaDatPhong, MaPhong);
+
+-- Ràng buộc cho DichVu
+ALTER TABLE DichVu
+ADD CONSTRAINT CHK_DichVu_DonGia CHECK (DonGia >= 0);
+
+-- Ràng buộc cho ChiTietDichVu
+ALTER TABLE ChiTietDichVu
+ADD CONSTRAINT FK_CTDV_DatPhong FOREIGN KEY(MaDatPhong)
+    REFERENCES DatPhong(MaDatPhong) ON DELETE CASCADE;
+
+ALTER TABLE ChiTietDichVu
+ADD CONSTRAINT FK_CTDV_DichVu FOREIGN KEY(MaDV)
+    REFERENCES DichVu(MaDV);
+
+ALTER TABLE ChiTietDichVu
+ADD CONSTRAINT CHK_CTDV_SoLuong CHECK (SoLuong > 0);
+
+-- Ràng buộc cho ThanhToan
+ALTER TABLE ThanhToan
+ADD CONSTRAINT FK_ThanhToan_DatPhong FOREIGN KEY(MaDatPhong)
+    REFERENCES DatPhong(MaDatPhong);
+
+ALTER TABLE ThanhToan
+ADD CONSTRAINT CHK_ThanhToan_SoTien CHECK (SoTien >= 0);
+
+INSERT INTO LoaiPhong (TenLoaiPhong, GiaCoBan, MoTa)
+VALUES (N'Phòng đơn', 300000, N'Phòng cho 1 người'),
+	   (N'Phòng đôi', 500000, N'Phòng cho 2 người'),
+	   (N'Suite', 1200000, N'Phòng cao cấp, đầy đủ tiện nghi');
+
+INSERT INTO Phong (SoPhong, Tang, MaLoaiPhong)
+VALUES (N'102', 1, 1),
+       (N'103', 1, 2),
+       (N'201', 2, 2);
+
+INSERT INTO KhachHang (HoTen, CMND, DienThoai, Email)
+VALUES (N'Nguyễn Văn B', '123456789', '0901234567', 'a@gmail.com'),
+	(N'Lê Hoài B', '456789123', '0923456789', 'b@gmail.com'),
+	(N'Nguyễn Văn C', '012345678', '0912345678', 'c@gmail.com');
+
+INSERT INTO DatPhong(MaKH, NgayDen, NgayDi, SoNguoi, GhiChu)
+VALUES 
+(1, '2025-09-10', '2025-09-12', 1, N'Yêu cầu phòng yên tĩnh'),
+(2, '2025-09-07', '2025-09-09', 3, N'Yêu cầu 1 phòng đôi'),
+(3, '2025-09-08', '2025-09-16', 1, N'Yêu cầu 1 phòng đơn');
+
+
+INSERT INTO ChiTietDatPhong(MaDatPhong, MaPhong, DonGia)
+VALUES (1, 1, 350000),
+	(2, 2, 500000),
+	(3, 3, 1000000);
+
+INSERT INTO ThanhToan (MaDatPhong, SoTien, HinhThuc, GhiChu)
+VALUES (1, 600000, N'Tiền mặt', N'Thanh toán đủ'),
+ 	(2, 1500000, N'Thẻ', N'Thanh toán qua Visa'),
+ 	(3, 2000000, N'Chuyển khoản', N'Thanh toán online');
+
+
+INSERT INTO DichVu(TenDV, DonGia)
+VALUES (N'Minibar', 50000),
+      (N'Spa 60 phút', 250000),
+	(N'Giặt ủi', 70000);
+
+INSERT INTO ChiTietDichVu (MaDatPhong, MaDV, SoLuong)
+VALUES (1, 1, 2),
+       (2, 2, 1),
+       (3, 3, 1);
+
+
+
+--Câu 1:Tạo cơ sở dữ liệu quản lý khách sạn tên QLKS gồm 2 file data, 1 file log, lưu ở ổ C:\QLKS, với tham số tùy chọn (kích thước khởi tạo, autogrowth).
+CREATE DATABASE QLKS
+ON PRIMARY
+(
+    NAME = QLKS_data1,
+    FILENAME = 'C:\QLKS\QLKS_data1.mdf',
+    SIZE = 50MB,
+    MAXSIZE = 500MB,
+    FILEGROWTH = 10MB
+),
+(
+    NAME = QLKS_data2,
+    FILENAME = 'C:\QLKS\QLKS_data2.ndf',
+    SIZE = 50MB,
+    MAXSIZE = 500MB,
+    FILEGROWTH = 10MB
+)
+LOG ON
+(
+    NAME = QLKS_log,
+    FILENAME = 'C:\QLKS\QLKS_log.ldf',
+    SIZE = 20MB,
+    MAXSIZE = 200MB,
+    FILEGROWTH = 5MB
+);
+
+--Câu 5:Thêm ràng buộc CHECK: DonGia trong ChiTietDatPhong và DonGia trong DichVu phải lớn hơn hoặc bằng 0.
+ALTER TABLE DichVu
+ADD CONSTRAINT CHK_DV_DonGia CHECK (DonGia >= 0);
+GO
+
+--Câu 6:Thêm ràng buộc DEFAULT: cột TrangThai trong bảng Phong mặc định = N'Trống'.
+ALTER TABLE Phong
+ADD CONSTRAINT DF_Phong_TrangThai DEFAULT (N'Trống') FOR TrangThai;
+
+--Câu 7:Tạo bảng KhuyenMai (TenKM NVARCHAR(100)), sau đó thêm cột MaKM kiểu int là khóa chính, tự tăng (IDENTITY).
+CREATE TABLE KhuyenMai
+(
+    MaKM INT IDENTITY(1,1) PRIMARY KEY,
+    TenKM NVARCHAR(100) NOT NULL
+);
+--Câu 8:Thêm thuộc tính MaKM vào bảng Phong (có thể NULL), là khóa ngoại tham chiếu đến bảng KhuyenMai.
+ALTER TABLE Phong
+ADD MaKM INT NULL;
+
+ALTER TABLE Phong
+ADD CONSTRAINT FK_Phong_KhuyenMai FOREIGN KEY(MaKM) REFERENCES KhuyenMai(MaKM);
+
+--Câu 9:Thêm vào bảng DatPhong cột TrangThaiHuy kiểu int, với giá trị mặc định = 0 (0 = không hủy, 1 = đã hủy).
+ALTER TABLE DatPhong
+ADD TrangThaiHuy INT NOT NULL DEFAULT (0);
+GO
+--Câu 10:Thêm một khách hàng mới vào bảng KhachHang, và thêm một đơn đặt phòng (DatPhong) và một dòng chi tiết phòng (ChiTietDatPhong) tương ứng cho khách vừa tạo.
+
+INSERT INTO KhachHang (HoTen, CMND, DienThoai, Email)
+VALUES (N'Nguyễn Văn A', '123456789', '0909123456', 'vana@example.com');
+
+DECLARE @MaKH INT = SCOPE_IDENTITY();
+INSERT INTO DatPhong (MaKH, NgayDen, NgayDi, SoNguoi, GhiChu)
+VALUES (@MaKH, '2025-09-10', '2025-09-15', 2, N'Đặt phòng đôi');
+
+DECLARE @MaDatPhong INT = SCOPE_IDENTITY();
+INSERT INTO ChiTietDatPhong (MaDatPhong, MaPhong, DonGia)
+VALUES (@MaDatPhong, 1, 500000);
+
+--Câu 11:Xóa một khách hàng bất kỳ trong bảng KhachHang (lưu ý: xóa cascade hoặc xóa các đặt phòng/chi tiết liên quan trong DatPhong, ChiTietDatPhong, ChiTietDichVu, ThanhToan nếu cần).
+DECLARE @MaKHDel INT = 2;
+DELETE CTV
+FROM ChiTietDichVu CTV
+JOIN DatPhong DP ON CTV.MaDatPhong = DP.MaDatPhong
+WHERE DP.MaKH = @MaKHDel;
+
+--Câu 12:Cập nhật DonGia trong ChiTietDatPhong của một đặt phòng bất kỳ (ví dụ tăng lên 20% hoặc đặt về một giá trị cụ thể).
+UPDATE ChiTietDatPhong
+SET DonGia = DonGia * 1.2
+WHERE MaDatPhong = 3;
+
+--Câu 13:Liệt kê danh sách đặt phòng (DatPhong) và tổng tiền tạm tính (tổng DonGia * số đêm + tổng dịch vụ) của một khách hàng có MaKH bất kỳ.
+DECLARE @MaKH INT = 1;  
+SELECT 
+    dp.MaDatPhong,
+    dp.NgayDen,
+    dp.NgayDi,
+    DATEDIFF(DAY, dp.NgayDen, dp.NgayDi) AS SoDem,ISNULL(SUM(ctdp.DonGia * DATEDIFF(DAY, dp.NgayDen, dp.NgayDi)), 0) AS TienPhong,
+    ISNULL(SUM(ctdv.SoLuong * dv.DonGia), 0) AS TienDichVu,ISNULL(SUM(ctdp.DonGia * DATEDIFF(DAY, dp.NgayDen, dp.NgayDi)), 0)
+	+ ISNULL(SUM(ctdv.SoLuong * dv.DonGia), 0) AS TongTamTinh
+FROM DatPhong dp
+LEFT JOIN ChiTietDatPhong ctdp ON dp.MaDatPhong = ctdp.MaDatPhong
+LEFT JOIN ChiTietDichVu ctdv ON dp.MaDatPhong = ctdv.MaDatPhong
+LEFT JOIN DichVu dv ON ctdv.MaDV = dv.MaDV
+WHERE dp.MaKH = @MaKH
+GROUP BY dp.MaDatPhong, dp.NgayDen, dp.NgayDi;
+--Câu 14: Liệt kê danh sách phòng thuộc loại Suite.
+SELECT p.MaPhong, p.SoPhong, p.Tang, lp.TenLoaiPhong, lp.GiaCoBan
+FROM Phong p
+JOIN LoaiPhong lp ON p.MaLoaiPhong = lp.MaLoaiPhong
+WHERE lp.TenLoaiPhong = N'Suite';
+
+--Câu 15:Thống kê số lượng khách hàng (số đơn đặt) theo từng tháng trong năm 2025.
+SELECT 
+  MONTH(NgayDat) AS Thang,
+  COUNT(*) AS SoDonDat
+FROM DatPhong
+WHERE YEAR(NgayDat) = 2025
+GROUP BY MONTH(NgayDat)
+ORDER BY Thang;
+
+--Câu 16:Liệt kê 5 khách hàng có tổng chi tiêu cao nhất trong năm 2025
+SELECT TOP 5 kh.MaKH,kh.HoTen,SUM(tt.SoTien) AS TongChiTieu
+FROM ThanhToan tt
+JOIN DatPhong dp ON tt.MaDatPhong = dp.MaDatPhong
+JOIN KhachHang kh ON dp.MaKH = kh.MaKH
+WHERE YEAR(tt.NgayTT) = 2025
+GROUP BY kh.MaKH, kh.HoTen
+ORDER BY TongChiTieu DESC;
+
+--Câu 17:Tìm phòng có số đêm cho thuê nhiều nhất trong toàn khách sạn năm 2025.
+SELECT TOP 1p.MaPhong,p.SoPhong,SUM(DATEDIFF(DAY, dp.NgayDen, dp.NgayDi)) AS TongSoDem
+FROM ChiTietDatPhong ctdp
+JOIN Phong p ON ctdp.MaPhong = p.MaPhong
+JOIN DatPhong dp ON ctdp.MaDatPhong = dp.MaDatPhong
+WHERE YEAR(dp.NgayDen) = 2025
+GROUP BY p.MaPhong, p.SoPhong
+ORDER BY TongSoDem DESC;go
+
+--Câu 18:: Viết thủ tục lưu một khách hàng mới vào KhachHang; nếu người dùng không truyền MaKH thì mặc định tự gán MaKH bằng MAX(MaKH)+1.
+CREATE PROCEDURE sp_ThemKhachHang
+    @HoTen NVARCHAR(200),
+    @CMND VARCHAR(50) = NULL,
+    @DienThoai VARCHAR(30) = NULL,
+    @Email VARCHAR(200) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+	DECLARE @MaKH INT;
+	SELECT @MaKH = ISNULL(MAX(MaKH), 0) + 1 FROM KhachHang;
+	INSERT INTO KhachHang (HoTen, CMND, DienThoai, Email, NgayTao)
+    VALUES (@HoTen, @CMND, @DienThoai, @Email, GETDATE());
+	PRINT N'Đã thêm khách hàng, MaKH mới = ' + CAST(@MaKH AS NVARCHAR);
+END;
+GO
+
+--Câu 19:Viết thủ tục xóa một khách hàng theo MaKH (kèm xử lý xóa các đặt phòng và dữ liệu liên quan).
+CREATE PROCEDURE sp_XoaKhachHang
+    @MaKH INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DELETE ctdv
+    FROM ChiTietDichVu ctdv
+    INNER JOIN DatPhong dp ON ctdv.MaDatPhong = dp.MaDatPhong
+    WHERE dp.MaKH = @MaKH;
+    DELETE ctdp
+    FROM ChiTietDatPhong ctdp
+    INNER JOIN DatPhong dp ON ctdp.MaDatPhong = dp.MaDatPhong
+    WHERE dp.MaKH = @MaKH;
+    DELETE tt
+    FROM ThanhToan tt
+    INNER JOIN DatPhong dp ON tt.MaDatPhong = dp.MaDatPhong
+    WHERE dp.MaKH = @MaKH;
+    DELETE FROM DatPhong WHERE MaKH = @MaKH;
+    DELETE FROM KhachHang WHERE MaKH = @MaKH;
+END;
+GO
+
+--Câu 20:Thủ tục cập nhật đơn giá
+CREATE PROCEDURE sp_CapNhatDonGia
+    @MaCTDP INT,
+    @DonGia DECIMAL(12,2)
+AS
+BEGIN
+    SET NOCOUNT ON;
+	UPDATE ChiTietDatPhong
+    SET DonGia = @DonGia
+    WHERE MaCTDP = @MaCTDP;
+END;
+GO
+
+--Câu 21:Viết thủ tục liệt kê 5 khách hàng có tổng chi tiêu cao nhất trong khoảng thời gian (tháng/năm) do người dùng nhập.
+CREATE PROCEDURE sp_Top5KhachHangChiTieu
+    @Thang INT,
+    @Nam INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+	SELECT TOP 5 kh.MaKH, kh.HoTen, SUM(ISNULL(tt.SoTien,0)) AS TongChiTieu
+    FROM KhachHang kh
+    INNER JOIN DatPhong dp ON kh.MaKH = dp.MaKH
+    INNER JOIN ThanhToan tt ON dp.MaDatPhong = tt.MaDatPhong
+    WHERE MONTH(tt.NgayTT) = @Thang AND YEAR(tt.NgayTT) = @Nam
+    GROUP BY kh.MaKH, kh.HoTen
+    ORDER BY TongChiTieu DESC;
+END;
+GO
+
+--Câu 22:Thống kê số lượng đặt phòng theo loại phòng trong năm
+CREATE PROCEDURE sp_ThongKeDatPhongTheoLoaiPhong
+    @Nam INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT lp.TenLoaiPhong, COUNT(dp.MaDatPhong) AS SoLuongDat
+    FROM DatPhong dp
+    INNER JOIN ChiTietDatPhong ctdp ON dp.MaDatPhong = ctdp.MaDatPhong
+    INNER JOIN Phong p ON ctdp.MaPhong = p.MaPhong
+    INNER JOIN LoaiPhong lp ON p.MaLoaiPhong = lp.MaLoaiPhong
+    WHERE YEAR(dp.NgayDen) = @Nam
+    GROUP BY lp.TenLoaiPhong;
+    SELECT COUNT(*) AS TongSoDatPhong
+    FROM DatPhong
+    WHERE YEAR(NgayDen) = @Nam;
+END;
+GO
+
+--Câu 223:Viết thủ tục trả về loại phòng có số lượt thuê nhiều nhất trong năm 2024.
+CREATE PROCEDURE sp_LoaiPhongNhieuNhat
+AS
+BEGIN
+    SET NOCOUNT ON;
+	SELECT TOP 1 lp.TenLoaiPhong, COUNT(dp.MaDatPhong) AS SoLanThue
+    FROM DatPhong dp
+    INNER JOIN ChiTietDatPhong ctdp ON dp.MaDatPhong = ctdp.MaDatPhong
+    INNER JOIN Phong p ON ctdp.MaPhong = p.MaPhong
+    INNER JOIN LoaiPhong lp ON p.MaLoaiPhong = lp.MaLoaiPhong
+    WHERE YEAR(dp.NgayDen) = 2024
+    GROUP BY lp.TenLoaiPhong
+    ORDER BY SoLanThue DESC;
+END;
+GO
+
+--Câu 24:Viết hàm tính tổng tiền một đặt phòng (MaDatPhong) (tính theo ChiTietDatPhong và ChiTietDichVu).
+CREATE FUNCTION fn_TongTienDatPhong (@MaDatPhong INT)
+RETURNS DECIMAL(18,2)
+AS
+BEGIN
+    RETURN (
+        SELECT 
+            ISNULL(SUM(ctdp.DonGia * DATEDIFF(DAY, dp.NgayDen, dp.NgayDi)),0) 
+          + ISNULL(SUM(ctdv.SoLuong * dv.DonGia),0)
+        FROM DatPhong dp
+        LEFT JOIN ChiTietDatPhong ctdp ON dp.MaDatPhong = ctdp.MaDatPhong
+        LEFT JOIN ChiTietDichVu ctdv ON dp.MaDatPhong = ctdv.MaDatPhong
+        LEFT JOIN DichVu dv ON ctdv.MaDV = dv.MaDV
+        WHERE dp.MaDatPhong = @MaDatPhong
+    );
+END;
+GO
+
+
+--Câu 25:Viết hàm trả về danh sách (hoặc table-valued function) các dịch vụ mà một khách (MaKH) đã sử dụng.
+CREATE FUNCTION fn_DichVuKhachHang (@MaKH INT)
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT DISTINCT dv.MaDV, dv.TenDV, SUM(ctdv.SoLuong) AS TongSoLuong
+    FROM DatPhong dp
+    INNER JOIN ChiTietDichVu ctdv ON dp.MaDatPhong = ctdv.MaDatPhong
+    INNER JOIN DichVu dv ON ctdv.MaDV = dv.MaDV
+    WHERE dp.MaKH = @MaKH
+    GROUP BY dv.MaDV, dv.TenDV
+);
+GO
+
+--Câu 26:: Viết hàm tính doanh thu trung bình theo loại phòng trong một khoảng thời gian do người dùng nhập.
+CREATE FUNCTION fn_DoanhThuTrungBinhTheoLoaiPhong
+(@NgayBD DATE, @NgayKT DATE)
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT lp.MaLoaiPhong, lp.TenLoaiPhong,
+           AVG(ctdp.DonGia * DATEDIFF(DAY, dp.NgayDen, dp.NgayDi)) AS DoanhThuTB
+    FROM DatPhong dp
+    INNER JOIN ChiTietDatPhong ctdp ON dp.MaDatPhong = ctdp.MaDatPhong
+    INNER JOIN Phong p ON ctdp.MaPhong = p.MaPhong
+    INNER JOIN LoaiPhong lp ON p.MaLoaiPhong = lp.MaLoaiPhong
+    WHERE dp.NgayDen BETWEEN @NgayBD AND @NgayKT
+    GROUP BY lp.MaLoaiPhong, lp.TenLoaiPhong
+);
+GO
+
+--Câu 27:: Viết hàm trả về 5 khách hàng có tổng chi tiêu cao nhất trong 1 tháng do người dùng nhập
+CREATE FUNCTION fn_Top5KhachHangTrongThang
+	(@Thang INT, @Nam INT)
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT TOP 5 kh.MaKH, kh.HoTen, SUM(tt.SoTien) AS TongChiTieu
+    FROM KhachHang kh
+    INNER JOIN DatPhong dp ON kh.MaKH = dp.MaKH
+    INNER JOIN ThanhToan tt ON dp.MaDatPhong = tt.MaDatPhong
+    WHERE MONTH(tt.NgayTT) = @Thang AND YEAR(tt.NgayTT) = @Nam
+    GROUP BY kh.MaKH, kh.HoTen
+    ORDER BY TongChiTieu DESC
+);
+GO
+
+--Câu 28: Viết hàm tìm loại phòng có số lượt đặt nhiều nhất trong 1 khoảng thời gian do người dùng nhập.
+CREATE FUNCTION fn_LoaiPhongNhieuNhat
+(@NgayBD DATE, @NgayKT DATE)
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT TOP 1 lp.MaLoaiPhong, lp.TenLoaiPhong, COUNT(*) AS SoLanDat
+    FROM DatPhong dp
+    INNER JOIN ChiTietDatPhong ctdp ON dp.MaDatPhong = ctdp.MaDatPhong
+    INNER JOIN Phong p ON ctdp.MaPhong = p.MaPhong
+    INNER JOIN LoaiPhong lp ON p.MaLoaiPhong = lp.MaLoaiPhong
+    WHERE dp.NgayDen BETWEEN @NgayBD AND @NgayKT
+    GROUP BY lp.MaLoaiPhong, lp.TenLoaiPhong
+    ORDER BY SoLanDat DESC
+);
+GO
+
+--Câu 29:: Viết hàm trả về ngày có số lượng khách đến nhận phòng lớn nhất trong tháng 9/2025.
+CREATE FUNCTION fn_NgayDongKhachNhat ()
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT TOP 1 dp.NgayDen, COUNT(dp.MaDatPhong) AS SoLuongKhach
+    FROM DatPhong dp
+    WHERE MONTH(dp.NgayDen) = 9 AND YEAR(dp.NgayDen) = 2025
+    GROUP BY dp.NgayDen
+    ORDER BY SoLuongKhach DESC
+);
+GO
+
+--Câu 30:Viết hàm trả về danh sách phòng thuộc tầng (Tang) do người dùng nhập.
+CREATE FUNCTION fn_DanhSachPhongTheoTang (@Tang INT)
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT MaPhong, SoPhong, Tang, TrangThai
+    FROM Phong
+    WHERE Tang = @Tang
+);
+GO
+
+--Câu 31: Viết hàm tìm khách hàng có số lần đặt phòng bị hủy (TrangThaiHuy = 1) nhiều nhất trong học kỳ (khoảng thời gian) do người dùng nhập.
+ALTER TABLE DatPhong
+ADD TrangThaiHuy INT NOT NULL DEFAULT 0;
+GO
+
+CREATE FUNCTION fn_KhachHangHuyNhieuNhat
+(
+    @NgayBD DATE, 
+    @NgayKT DATE
+)
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT TOP 1 
+           kh.MaKH, 
+           kh.HoTen, 
+           COUNT(*) AS SoLanHuy
+    FROM DatPhong dp
+    INNER JOIN KhachHang kh ON dp.MaKH = kh.MaKH
+    WHERE dp.TrangThaiHuy = 1
+      AND dp.NgayDat BETWEEN @NgayBD AND @NgayKT
+    GROUP BY kh.MaKH, kh.HoTen
+    ORDER BY SoLanHuy DESC
+);
+GO
+
+--Câu 32: Trigger kiểm tra NgayDi > NgayDen và SoNguoi > 0
+CREATE TRIGGER trg_Check_DatPhong
+ON DatPhong
+FOR INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF EXISTS (
+        SELECT 1
+        FROM inserted i
+        WHERE i.NgayDi <= i.NgayDen
+    )
+    BEGIN
+        RAISERROR(N'Ngày đi phải lớn hơn ngày đến!', 16, 1);
+        ROLLBACK TRANSACTION;
+        RETURN;
+    END;
+    IF EXISTS (
+        SELECT 1
+        FROM inserted i
+        WHERE i.SoNguoi <= 0
+    )
+    BEGIN
+        RAISERROR(N'Số người phải lớn hơn 0!', 16, 1);
+        ROLLBACK TRANSACTION;
+        RETURN;
+    END;
+END;
+GO
+
+--Câu 33: Trigger kiểm tra trùng lịch đặt phòng cho cùng một MaPhong
+CREATE TRIGGER trg_Check_Overlap_DatPhong
+ON ChiTietDatPhong
+FOR INSERT, UPDATE
+AS
+BEGIN
+	SET NOCOUNT ON;
+	IF EXISTS (
+    SELECT 1
+    FROM inserted i
+    JOIN DatPhong dp_new ON i.MaDatPhong = dp_new.MaDatPhong
+    JOIN ChiTietDatPhong ctdp_old ON i.MaPhong = ctdp_old.MaPhong
+    JOIN DatPhong dp_old ON ctdp_old.MaDatPhong = dp_old.MaDatPhong
+    WHERE dp_new.MaDatPhong <> dp_old.MaDatPhong
+    AND (dp_new.NgayDen < dp_old.NgayDi AND dp_new.NgayDi  > dp_old.NgayDen)
+    )
+    BEGIN
+        RAISERROR(N'Phòng này đã được đặt trong khoảng thời gian trùng lặp!', 16, 1);
+        ROLLBACK TRANSACTION;
+        RETURN;
+    END;
+END;
+GO
+
